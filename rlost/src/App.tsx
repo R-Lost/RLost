@@ -10,6 +10,7 @@ import WaitingAI from "./pages/WaitingAI.tsx";
 import SearchResults from './pages/SearchResults';
 import { Navigate } from "react-router";
 import SubNavBar from "./components/SubNavBar.tsx";
+import FetchFoundItems from "./components/FetchItems.tsx";
 
 function App(){
     return (
@@ -31,6 +32,7 @@ function App(){
                     <Route path="/found" element={<Navigate to="/found/report" replace />} />
                 </Routes>
             </div>
+            <FetchFoundItems/>
             <Footer />
         </div>
     )
