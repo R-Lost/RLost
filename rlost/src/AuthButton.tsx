@@ -11,9 +11,17 @@ export function AuthButton({ className }: AuthButtonProps){
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            setCurrentUser(user);
-            if (user) {
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
+            if (user && user.email?.endsWith("@ucr.edu")) {
+            setCurrentUser(user); // default case, ucr student
+            } else if(user && !user.email?.endsWith("@ucr.edu")) {
+              await signOut(auth);
+              alert("Sorry, this website is only for UCR students."); 
+              // likely won't ever be seen due to hardset parameter  
+              return setCurrentUser(null);
+            } else{
+              return setCurrentUser(null); // not logged in
+            }
               try {
                 upsertUser(dataConnect, {
                 username: user.displayName || "",
@@ -23,14 +31,14 @@ export function AuthButton({ className }: AuthButtonProps){
               } catch (error) {
                 console.error("Error upserting user:", error);
               }
-            }
         });
         return () => unsubscribe();
     }, []);
     const handleGoogleSignIn = async () => {
         setLoading(true);
-        const provider = new GoogleAuthProvider();
-        try {
+        const provider = new GoogleAuthProvider(); 
+        provider.setCustomParameters({ hd: "ucr.edu" });
+        try { // 
             await signInWithPopup(auth, provider);
         } catch (error) {
             console.error("Error signing in with Google:", error);
@@ -56,11 +64,11 @@ export function AuthButton({ className }: AuthButtonProps){
         <button onClick={handleSignOut} className = {className}>Sign Out</button>
       </div>
     );
-  }
-
-  return (
+  } else{
+return (
     <button onClick={handleGoogleSignIn} disabled={loading} className = {className}>
       {loading ? "Signing in..." : "Sign in with Google"}
     </button>
   );
+  }
 }
