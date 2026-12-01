@@ -14,10 +14,6 @@ function SubNavBar() {
 
             <div className={styles.subItemsHolder}>
                 <div className={styles.reportButtons}>
-                    <Link to="/search" className={styles.navbarItem}>
-                        Report a Lost Item
-                    </Link>
-
                     <Link to="/found/report" className={styles.navbarItem}>
                         Report a Found Item
                     </Link>
