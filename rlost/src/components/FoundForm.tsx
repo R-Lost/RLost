@@ -56,20 +56,25 @@ export function FoundItemForm() {
             const notifyEmail = new Set<string>();
 
             for (const lostItem of data.items) {
-                if (lostItem.user.id === auth.currentUser?.uid) {
+               if (lostItem.user.id === auth.currentUser?.uid) {
                     continue;
                 }
                 const derivedText  = lostItem.keywords ? (Array.isArray(lostItem.keywords) ? lostItem.keywords.join(",") : lostItem.keywords) : `${lostItem.itemName ?? ""} ${lostItem.description ?? ""}`;
-                const lostWords = derivedText.split(/[\s,]+/).map((w: string) => w.trim().toLowerCase()).filter(Boolean);
-                const match = lostWords.some((word: string) => foundKeywords.has(word));
-                if (match && lostItem.user.email) {
-                    notifyEmail.add(lostItem.user.email);
+                const lostPotentialMatch = derivedText.toLowerCase();
+                for (const keyword of foundKeywords) {
+                    if (lostPotentialMatch.includes(keyword)) {
+                        if (lostItem.user.email) {
+                            notifyEmail.add(lostItem.user.email);
+                        }
+                        break;
+                    }
                 }
             }
+            const possible_match_url = `${window.location.origin}/search/results?q=${encodeURIComponent(name)}`;
             await Promise.all(Array.from(notifyEmail).map((to_email) => emailjs.send(
                 "service_e6mm8k7",
                 "template_dmgdmpt",
-                { to_email },
+                { to_email, possible_match_url },
                 { publicKey: "EWJpPsIUfBVYGG6uP" } 
             )));
         } catch (notifyError) {
