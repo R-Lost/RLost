@@ -1,4 +1,4 @@
-export function animIn(elem: HTMLElement, animTime: number, startingScale: number, delay = 0): Animation {
+export function animIn(elem: HTMLElement, animTime: number, startingScale: number, delay = 0, steps = 3): Animation {
     elem.getAnimations().forEach(anim => {
         anim.cancel()
     });
@@ -6,7 +6,7 @@ export function animIn(elem: HTMLElement, animTime: number, startingScale: numbe
     elem.style.transform = "scale(1)";
     return elem.animate(
         [
-            {opacity: 0, transform: `scale(${startingScale})`, easing: "steps(3, end)"},
+            {opacity: 0, transform: `scale(${startingScale})`, easing: `steps(${steps}, end)`},
             {opacity: 1, transform: "scale(1)"},
         ],
         {
@@ -17,13 +17,13 @@ export function animIn(elem: HTMLElement, animTime: number, startingScale: numbe
     );
 }
 
-export function animOut(elem: HTMLElement, animTime: number, endingScale: number, delay = 0): Animation {
+export function animOut(elem: HTMLElement, animTime: number, endingScale: number, delay = 0, steps = 3): Animation {
     elem.getAnimations().forEach(anim => {anim.cancel()});
     elem.style.opacity = "0";
     elem.style.transform = `scale(${endingScale})`;
     return elem.animate(
         [
-            {opacity: 1, transform: "scale(1)", easing: "steps(3, end)"},
+            {opacity: 1, transform: "scale(1)", easing: `steps(${steps}, end)`},
             {opacity: 0, transform: `scale(${endingScale})`},
         ],
         {

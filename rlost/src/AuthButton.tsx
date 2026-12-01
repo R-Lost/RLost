@@ -59,14 +59,13 @@ export function AuthButton({ className }: AuthButtonProps){
     if (currentUser) {
     return (
       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem"}}>
-      <Link to="/profile"
-      style={{ display: "flex", alignItems: "center", gap: "0.75rem", color:"inherit", cursor: "pointer", textDecoration: "none" }}>
+      <Link to="/profile" className={className}>
         {currentUser.photoURL && (
           <img
             src={currentUser.photoURL}
             alt="Profile"
             referrerPolicy="no-referrer"
-            style={{ width: "32px", height: "32px", borderRadius: "50%" }}
+            style={{ width: "24px", height: "24px", borderRadius: "50%" }}
           />
         )}
         <span>{currentUser.displayName}</span>
