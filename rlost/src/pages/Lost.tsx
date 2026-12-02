@@ -112,9 +112,7 @@ function Lost() {
     return (
         <section className={pageStyles.page}>
             <header className={pageStyles.header}>
-                <span className={pageStyles.eyebrow}>Lost item report</span>
                 <h1>Tell us what you lost</h1>
-                <p>These details help us compare your item with new found-item reports.</p>
             </header>
             {authLoading ? (
                 <p>Checking sign-in status...</p>

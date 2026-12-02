@@ -139,7 +139,6 @@ export function FoundItemForm() {
   return (
         <div className={pageStyles.page}>
             <header className={pageStyles.header}>
-                <span className={pageStyles.eyebrow}>Found item report</span>
                 <h1>Report a found item</h1>
                 <p>Share a few details so the owner can recognize and reclaim their item.</p>
             </header>
@@ -237,7 +236,6 @@ export function FoundItemForm() {
             <section className={styles.reportedItems} aria-labelledby="reported-items-heading">
                 <header className={styles.listHeader}>
                     <div>
-                        <span className={pageStyles.eyebrow}>Community reports</span>
                         <h2 id="reported-items-heading">Recently reported items</h2>
                     </div>
                     <span className={styles.itemCount}>{foundItems.length} items</span>
