@@ -1,0 +1,43 @@
+.signedInContainer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.errorWrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.errorAlert {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: max-content;
+  font-size: 1rem;
+  cursor: default;
+  z-index: 50;
+}
+
+.dismissButton {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0 0.2rem;
+  line-height: 1;
+  opacity: 0.75;
+}
