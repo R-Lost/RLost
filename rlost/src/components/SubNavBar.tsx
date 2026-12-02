@@ -1,16 +1,29 @@
 import styles from "./SubNavBar.module.css";
 import {Link, useLocation} from "react-router";
 import Searchbar from "./Searchbar.tsx";
+import { animIn } from "../utils/animText.ts";
+import {useEffect, useRef} from "react";
 
 const UNIVERSITY_NAME = "University of California, Riverside";
 
 function SubNavBar() {
     const { pathname } = useLocation();
+    const headingRef = useRef<HTMLParagraphElement>(null);
+    const subHeadingRef = useRef<HTMLParagraphElement>(null);
+
+    useEffect(() => {
+        if (pathname == "/"){
+            if (headingRef.current)
+                animIn(headingRef.current, 400, 0.8)
+            if (subHeadingRef.current)
+                animIn(subHeadingRef.current, 400, 0.8, 200)
+        }
+    }, [pathname]);
 
     return (
         <div className={styles.parent}>
-            {pathname == "/" && <h1 className={styles.infoTextHeading}>{UNIVERSITY_NAME}'s Lost & Found</h1>}
-            {pathname == "/" && <p className={styles.infoTextSubHeading}> Did you find or lose something on campus? You're at the right spot!</p>}
+            {pathname == "/" && <p className={styles.infoTextHeading} ref={headingRef}>{UNIVERSITY_NAME}'s Lost & Found</p>}
+            {pathname == "/" && <p className={styles.infoTextSubHeading} ref={subHeadingRef}> Did you find or lose something on campus? You're at the right spot!</p>}
 
             <div className={styles.subItemsHolder}>
                 <div className={styles.reportButtons}>

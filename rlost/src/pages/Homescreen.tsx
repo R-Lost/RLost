@@ -14,7 +14,7 @@ function Homescreen() {
 
     useEffect(() => {
         imgRefs.current.forEach((img, i) => {
-            if (img) animIn(img, 700, 0.8, i * 250, 5);
+            if (img) animIn(img, 700, 0.8, (i * 250) + 150, 5);
         });
     }, []);
 
