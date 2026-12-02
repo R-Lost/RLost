@@ -22,6 +22,7 @@ export function FoundItemForm() {
     const [timeFound, setTimeFound] = useState("");
     const [description, setDescription] = useState("");
     const [uploading, setUploading] = useState(false);
+    const [submissionMessage, setSubmissionMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
     
     // State to store the list of found items
     const [foundItems, setFoundItems] = useState<ListFoundItemsData["items"]>([]);
@@ -85,6 +86,7 @@ export function FoundItemForm() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setUploading(true);
+        setSubmissionMessage(null);
         try {
             let imageURL = "";
             if (imageFile) {
@@ -115,13 +117,19 @@ export function FoundItemForm() {
             setImageFile(null);
             setCategory("");
             
-            alert("Report for an Item found was created successfully!");
+            setSubmissionMessage({
+                type: "success",
+                text: "Your found-item report was created successfully.",
+            });
 
             // Refresh the list immediately so the new item shows up below
             await fetchFoundItems();
         } catch (error) {
             console.error("Error creating item:", error);
-            alert("Failed to create item. Please try again.");
+            setSubmissionMessage({
+                type: "error",
+                text: "We couldn't create your report. Please try again.",
+            });
         } finally {
             setUploading(false);
         }
@@ -129,74 +137,135 @@ export function FoundItemForm() {
 
   return (
         <div className={styles.container}>
-            <h2>Report a Found Item</h2>
+            <header className={styles.pageHeader}>
+                <span className={styles.eyebrow}>Found item report</span>
+                <h1>Report a found item</h1>
+                <p>Share a few details so the owner can recognize and reclaim their item.</p>
+            </header>
+
             <form onSubmit={handleSubmit} className={styles.form}>
-                <input type="text" placeholder="Item Name (i.e black Nike backpack)" value={itemName} onChange={(e) => setItemName(e.target.value)} required/>
-                <input type="text" placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} required/>
+                <label>
+                    Item name
+                    <input
+                        type="text"
+                        placeholder="Example: Black Nike backpack"
+                        value={itemName}
+                        onChange={(e) => setItemName(e.target.value)}
+                        required
+                    />
+                </label>
 
-                <select value={location} onChange={(e) => setLocation(e.target.value)} required>
-                  <option value="" disabled> *Select Location it was found*</option>
-                  {locations.map((location) => 
-                    <option key={location}>{location}</option>)}
-                  <option value="Other"> Location not listed</option>
-                </select>
+                <label>
+                    Description
+                    <textarea
+                        placeholder="Color, brand, or other identifying details"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        required
+                    />
+                </label>
 
-                <select value={locationTurnedIn} onChange={(e) => setLocationTurnedIn(e.target.value)} required>
-                  <option value="" disabled> *Where was it turned in?*</option>
-                  <option value="UCR Police station"> UC Police Station</option>
-                  <option value="The HUB"> The HUB (front desk)</option>
-                  <option value="SRC"> Student Recreation Center (front desk)</option>
-                  <option value="Other"> Location not listed</option>
-                </select>
+                <label>
+                    Where was it found?
+                    <select value={location} onChange={(e) => setLocation(e.target.value)} required>
+                        <option value="" disabled>Select the location</option>
+                        {locations.map((itemLocation) => (
+                            <option key={itemLocation} value={itemLocation}>{itemLocation}</option>
+                        ))}
+                        <option value="Other">Location not listed</option>
+                    </select>
+                </label>
 
-                <input className={styles.dateTime} type="datetime-local" value={timeFound} onChange={(e) => setTimeFound(e.target.value)} onClick={(e) => e.currentTarget.showPicker?.()} required/>
+                <label>
+                    Where was it turned in?
+                    <select value={locationTurnedIn} onChange={(e) => setLocationTurnedIn(e.target.value)} required>
+                        <option value="" disabled>Select the drop-off location</option>
+                        <option value="UCR Police station">UCR Police Station</option>
+                        <option value="The HUB">The HUB (front desk)</option>
+                        <option value="SRC">Student Recreation Center (front desk)</option>
+                        <option value="Other">Location not listed</option>
+                    </select>
+                </label>
 
-                <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files ? e.target.files[0] : null)} />
+                <label>
+                    When was it found?
+                    <input
+                        className={styles.dateTime}
+                        type="datetime-local"
+                        value={timeFound}
+                        onChange={(e) => setTimeFound(e.target.value)}
+                        onClick={(e) => e.currentTarget.showPicker?.()}
+                        required
+                    />
+                </label>
 
-                <select value={category} onChange={(e) => setCategory(e.target.value)} required>
-                  <option value="" disabled> *Select category of item*</option>
-                  <option value="Electronics"> Electronics</option>
-                  <option value="Clothing"> Clothing</option>
-                  <option value="Accessories"> Accessories</option>
-                  <option value="Documents"> Documents</option>
-                  <option value="Other"> Category not listed</option>
-                </select>
+                <label>
+                    Category
+                    <select value={category} onChange={(e) => setCategory(e.target.value)} required>
+                        <option value="" disabled>Select a category</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Documents">Documents</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </label>
 
-                <button type="submit" disabled={uploading} >
-                    {uploading ? "Uploading..." : "Create Item"}
+                <label>
+                    Photo <span className={styles.optional}>(optional)</span>
+                    <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+                    />
+                </label>
+
+                {submissionMessage && (
+                    <p className={submissionMessage.type === "success" ? styles.successMessage : styles.errorMessage}
+                        role={submissionMessage.type === "success" ? "status" : "alert"}>
+                        {submissionMessage.text}
+                    </p>
+                )}
+
+                <button type="submit" disabled={uploading}>
+                    {uploading ? "Submitting report..." : "Submit found-item report"}
                 </button>
-            </form> 
+            </form>
 
-            <h2>Current Found Items ({foundItems.length})</h2>
+            <section className={styles.reportedItems} aria-labelledby="reported-items-heading">
+                <header className={styles.listHeader}>
+                    <div>
+                        <span className={styles.eyebrow}>Community reports</span>
+                        <h2 id="reported-items-heading">Recently reported items</h2>
+                    </div>
+                    <span className={styles.itemCount}>{foundItems.length} items</span>
+                </header>
             {foundItems.length === 0 ? (
-                <p>No found items reported yet.</p>
+                <p className={styles.emptyState}>No found items have been reported yet.</p>
             ) : (
                 <div className={styles.itemSpace}>
                 {foundItems.map((item) => (
-                    <div key={item.id} className={styles.itemList}>
-                        <h3 style={{ margin: "0 0 0.5rem 0" }}><strong>{item.itemName}</strong></h3>
-                        
-                        {/* Display Status Badge */}
-                        <p style={{ margin: "0.25rem 0" }}>
-                            <strong>Status:</strong>{" "}
-                            <span style={{ color: item.lostStatus ? "#d9534f" : "#5cb85c", fontWeight: "bold" }}>
+                    <article key={item.id} className={styles.itemList}>
+                        <header className={styles.itemHeader}>
+                            <h3>{item.itemName}</h3>
+                            <span className={item.lostStatus ? styles.lostBadge : styles.foundBadge}>
                                 {item.lostStatus ? "Lost Item" : "Found Item"}
                             </span>
-                        </p>
-
-                        {item.description && <p style={{ margin: "0.25rem 0" }}><strong>Description:</strong> {item.description}</p>}
-                        {item.location && <p style={{ margin: "0.25rem 0" }}><strong>Location:</strong> {item.location}</p>}
-                        {item.category && <p style={{ margin: "0.25rem 0" }}><strong>Category:</strong> {item.category}</p>}
-                        
+                        </header>
+                        {item.description && <p className={styles.itemDescription}>{item.description}</p>}
+                        <dl className={styles.itemDetails}>
+                            {item.location && <div><dt>Found near</dt><dd>{item.location}</dd></div>}
+                            {item.category && <div><dt>Category</dt><dd>{item.category}</dd></div>}
+                            {item.timeFound && <div><dt>Found on</dt><dd>{item.timeFound}</dd></div>}
+                        </dl>
                         {item.imageLink && (
-                            <div className={styles.image}>
-                                <img src={item.imageLink} alt={item.itemName} className={styles.image} />
-                            </div>
+                            <img src={item.imageLink} alt={`Found item: ${item.itemName}`} className={styles.itemImage} />
                         )}
-                    </div>
+                    </article>
                 ))}
             </div>
             )}
+            </section>
         </div>
     );
 } 
