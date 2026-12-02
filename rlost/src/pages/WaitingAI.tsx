@@ -3,6 +3,7 @@ import { getGenerativeModel } from "firebase/ai";
 import { ai } from "../firebase";
 import { useNavigate, useSearchParams } from "react-router";
 import { animIn } from "../utils/animText.ts";
+import { buildResultsUrl, buildSearchPrompt, parseKeywords } from "../utils/searchKeywords.ts";
 import styles from "./WaitingAI.module.css";
 
 const GeminiModel = "gemini-3.5-flash-lite";
@@ -27,12 +28,7 @@ function WaitingAI() {
         let ignore = false;
 
         async function run() {
-            const prompt =
-                "This is a lost and found website. The user is searching for a lost item. " +
-                "The item is a " +
-                query +
-                ". We need to search the database, give 5-15 keywords to search " +
-                "the database for. Reply with only the keywords, separated by commas.";
+            const prompt = buildSearchPrompt(query!);
 
             const result = await model.generateContent(prompt);
             if (!ignore) {
@@ -53,7 +49,7 @@ function WaitingAI() {
     }, [])
 
     const keywordList = useMemo(() => keywords
-            ? keywords.split(",").map((keyword) => keyword.trim()).filter(Boolean)
+            ? parseKeywords(keywords)
             : [],
         [keywords]
     )
@@ -63,11 +59,7 @@ function WaitingAI() {
             return;
 
         function continueNextPage() {
-            const text = keywordList.join(",").trim();
-            navigate("/search/results?" + new URLSearchParams({
-                q: text,
-                original: query ?? "",
-            }).toString());
+            navigate(buildResultsUrl(keywordList, query));
         }
 
         if (keywordsDisplayed.length < keywordList.length) {

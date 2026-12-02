@@ -1,10 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { initializeApp } from "firebase/app";
-import { connectAuthEmulator, getAuth, signInAnonymously, signOut } from "firebase/auth";
+import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth, signOut } from "firebase/auth";
 import { connectDataConnectEmulator, getDataConnect } from "firebase/data-connect";
 import {
   createItem,
   searchFoundItems,
+  upsertUser,
   type SearchFoundItemsVariables,
 } from "@dataconnect/generated";
 import { connectorConfig } from "@dataconnect/generated";
@@ -37,7 +38,9 @@ async function search(variables: SearchFoundItemsVariables = {}) {
 }
 
 beforeAll(async () => {
-  await signInAnonymously(auth);
+  const email = `test-${testRun}@ucr.edu`;
+  await createUserWithEmailAndPassword(auth, email, "password123");
+  await upsertUser(dataConnect, { username: "Test User", email, photoUrl: null });
   await Promise.all([
     createItem(dataConnect, {
       itemName: testItems.matching,
@@ -66,6 +69,13 @@ beforeAll(async () => {
       location: null,
       category: null,
       lostStatus: false,
+    }),
+    createItem(dataConnect, {
+      itemName: `Search test lost item ${testRun}`,
+      description: "Integration-test record",
+      location,
+      category,
+      lostStatus: true,
     }),
   ]);
   await signOut(auth);
@@ -117,14 +127,6 @@ describe("SearchFoundItems optional filters", () => {
   });
 
   it("never returns lost items", async () => {
-    await createItem(dataConnect, {
-      itemName: `Search test found item ${testRun}`,
-      description: "Integration-test record",
-      location,
-      category,
-      lostStatus: true,
-    });
-
     const items = await search({ location, category });
 
     expect(items.map((item) => item.itemName)).toEqual([testItems.matching]);
