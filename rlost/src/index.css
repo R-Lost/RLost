@@ -1,3 +1,20 @@
 body {
   margin: 0;
 }
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #20283a;
+  --ink: #17213a;
+  --text: #27344a;
+  --muted: #596579;
+  --subtle: #68748a;
+  --blue: #004ce8;
+  --blue-dark: #0039b4;
+  --blue-soft: #eff5ff;
+  --gold: #ffb81c;
+  --border: #e2e6ee;
+  --control-border: #c7cfdd;
+  --surface: #fff;
+  --shadow-card: 0 8px 24px rgb(23 33 58 / 6%);
+}
