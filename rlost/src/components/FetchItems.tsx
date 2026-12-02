@@ -7,7 +7,6 @@ import styles from "./FoundForm.module.css";
 export default function FetchFoundItems() {
     const [foundItems, setFoundItems] = useState<ListFoundItemsData['items']>([]);
     const [lostItems, setLostItems] = useState<ListLostItemsData['items']>([]);
-    const [loading, setLoading] = useState(true);
 
 
     useEffect(() => {
@@ -21,8 +20,6 @@ export default function FetchFoundItems() {
                 setLostItems(lostResult.data.items);
             } catch (error) {
                 console.error("Error fetching items:", error);
-            } finally {
-                setLoading(false);
             }
         };
         fetchAll();

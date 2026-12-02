@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import emailjs from "@emailjs/browser";
 import { getGenerativeModel } from "firebase/ai";
 import { dataConnect, ai, auth } from "../firebase";
@@ -22,24 +22,7 @@ export function FoundItemForm() {
     const [timeFound, setTimeFound] = useState("");
     const [description, setDescription] = useState("");
     const [uploading, setUploading] = useState(false);
-    
-    // State to store the list of found items
-    const [foundItems, setFoundItems] = useState<ListFoundItemsData["items"]>([]);
 
-    // Function to fetch found items from Data Connect
-    const fetchFoundItems = async () => {
-        try {
-            const result = await listFoundItems(dataConnect); 
-            setFoundItems(result.data.items);
-        } catch (error) {
-            console.error("Error fetching found items:", error);
-        }
-    };
-
-    // Fetch items when the component first loads
-    useEffect(() => {
-        fetchFoundItems();
-    }, []);
 
     const notifyMatch = async (name: string, desc: string) => {
         try {
@@ -116,9 +99,6 @@ export function FoundItemForm() {
             setCategory("");
             
             alert("Report for an Item found was created successfully!");
-
-            // Refresh the list immediately so the new item shows up below
-            await fetchFoundItems();
         } catch (error) {
             console.error("Error creating item:", error);
             alert("Failed to create item. Please try again.");
