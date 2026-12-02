@@ -16,6 +16,7 @@
 
 .searchbar label {
   position: relative;
+  top: -0.08rem;
   display: none;
 }
 

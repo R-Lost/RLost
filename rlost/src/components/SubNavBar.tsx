@@ -22,8 +22,12 @@ function SubNavBar() {
 
     return (
         <div className={styles.parent}>
-            {pathname == "/" && <p className={styles.infoTextHeading} ref={headingRef}>{UNIVERSITY_NAME}'s Lost & Found</p>}
-            {pathname == "/" && <p className={styles.infoTextSubHeading} ref={subHeadingRef}> Did you find or lose something on campus? You're at the right spot!</p>}
+            <div className={pathname == "/" ? `${styles.infoText} ${styles.open}` : styles.infoText}>
+                <div>
+                    <p className={styles.infoTextHeading} ref={headingRef}>{UNIVERSITY_NAME}'s Lost & Found</p>
+                    <p className={styles.infoTextSubHeading} ref={subHeadingRef}> Did you find or lose something on campus? You're at the right spot!</p>
+                </div>
+            </div>
 
             <div className={styles.subItemsHolder}>
                 <div className={styles.reportButtons}>
