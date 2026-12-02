@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import emailjs from "@emailjs/browser";
 import { getGenerativeModel } from "firebase/ai";
 import { dataConnect, ai, auth } from "../firebase";
-import { createItem, listFoundItems, listOptInLostItems, type ListFoundItemsData } from "@dataconnect/generated"; 
+import { createItem, listOptInLostItems } from "@dataconnect/generated";
 import styles from "./FoundForm.module.css";
 import pageStyles from "../pages/ReportPage.module.css";
 import { locations } from "../data/locations";
@@ -24,25 +24,6 @@ export function FoundItemForm() {
     const [description, setDescription] = useState("");
     const [uploading, setUploading] = useState(false);
     const [submissionMessage, setSubmissionMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-    
-    // State to store the list of found items
-    const [foundItems, setFoundItems] = useState<ListFoundItemsData["items"]>([]);
-
-    // Function to fetch found items from Data Connect
-    const fetchFoundItems = async () => {
-        try {
-            const result = await listFoundItems(dataConnect); 
-            setFoundItems(result.data.items);
-        } catch (error) {
-            console.error("Error fetching found items:", error);
-        }
-    };
-
-    // Fetch items when the component first loads
-    useEffect(() => {
-        fetchFoundItems();
-    }, []);
-
     const notifyMatch = async (name: string, desc: string) => {
         try {
             const prompt =
@@ -123,8 +104,6 @@ export function FoundItemForm() {
                 text: "Your found-item report was created successfully.",
             });
 
-            // Refresh the list immediately so the new item shows up below
-            await fetchFoundItems();
         } catch (error) {
             console.error("Error creating item:", error);
             setSubmissionMessage({
@@ -233,39 +212,6 @@ export function FoundItemForm() {
                 </button>
             </form>
 
-            <section className={styles.reportedItems} aria-labelledby="reported-items-heading">
-                <header className={styles.listHeader}>
-                    <div>
-                        <h2 id="reported-items-heading">Recently reported items</h2>
-                    </div>
-                    <span className={styles.itemCount}>{foundItems.length} items</span>
-                </header>
-            {foundItems.length === 0 ? (
-                <p className={styles.emptyState}>No found items have been reported yet.</p>
-            ) : (
-                <div className={styles.itemSpace}>
-                {foundItems.map((item) => (
-                    <article key={item.id} className={styles.itemList}>
-                        <header className={styles.itemHeader}>
-                            <h3>{item.itemName}</h3>
-                            <span className={item.lostStatus ? styles.lostBadge : styles.foundBadge}>
-                                {item.lostStatus ? "Lost Item" : "Found Item"}
-                            </span>
-                        </header>
-                        {item.description && <p className={styles.itemDescription}>{item.description}</p>}
-                        <dl className={styles.itemDetails}>
-                            {item.location && <div><dt>Found near</dt><dd>{item.location}</dd></div>}
-                            {item.category && <div><dt>Category</dt><dd>{item.category}</dd></div>}
-                            {item.timeFound && <div><dt>Found on</dt><dd>{item.timeFound}</dd></div>}
-                        </dl>
-                        {item.imageLink && (
-                            <img src={item.imageLink} alt={`Found item: ${item.itemName}`} className={styles.itemImage} />
-                        )}
-                    </article>
-                ))}
-            </div>
-            )}
-            </section>
         </div>
     );
 } 
