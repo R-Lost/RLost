@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { onAuthStateChanged, type User as FirebaseUser } from "firebase/auth";
 import { dataConnect, auth } from "../firebase";
 import { listUserFoundItems, getUserSettings, updateEmailNotification, type ListUserFoundItemsData } from "@dataconnect/generated";
-import styles  from "./Profile.module.css";
-import formsStyle from "../components/FoundForm.module.css";
+import styles from "./Profile.module.css";
 
 const Profile = () => {
     const [foundItems, setFoundItems] = useState<ListUserFoundItemsData["items"]>([]);
@@ -48,66 +47,114 @@ const Profile = () => {
   };
     
     if (loading) {
-        return <div>Loading...</div>;
+        return <p className={styles.pageMessage} role="status">Loading your profile…</p>;
     }
     
     if (!currentUser) {
-        return <div>Please sign in to view your profile.</div>;
+        return <p className={styles.pageMessage}>Please sign in to view your profile.</p>;
     } 
 
     return (
+        <main className={styles.container}>
+            <header className={styles.profileHeader}>
+                {currentUser.photoURL ? (
+                    <img
+                        className={styles.avatar}
+                        src={currentUser.photoURL}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                    />
+                ) : (
+                    <span className={styles.avatarFallback} aria-hidden="true">
+                        {currentUser.displayName?.charAt(0) || "?"}
+                    </span>
+                )}
+                <div>
+                    <h1>My Profile</h1>
+                    <p>{currentUser.displayName || currentUser.email}</p>
+                </div>
+            </header>
 
-       <div className={styles.container}>
-       <h1> My Profile </h1>
+            <section className={styles.settings} aria-labelledby="notification-heading">
+                <div>
+                    <h2 id="notification-heading">Notification settings</h2>
+                    <p>Get notified when a found item may match your report.</p>
+                </div>
+                <label className={styles.notificationToggle}>
+                    <input
+                        type="checkbox"
+                        checked={userEmailNotifications}
+                        onChange={(event) => handleNotification(event.target.checked)}
+                    />
+                    <span>Enable email notifications</span>
+                </label>
+            </section>
 
-        {currentUser.photoURL && (
-          <img
-            src={currentUser.photoURL}
-            alt="Profile"
-            referrerPolicy="no-referrer"
-            style={{ width: "64px", height: "64px", borderRadius: "50%" }}
-          />
-        )}
-        <span>{currentUser.displayName}</span>
-        <h2>
-          Notification Settings
-        </h2>
-        <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", margin: "1rem", cursor: "pointer"}}>
-          <input type="checkbox" checked={userEmailNotifications} onChange={(e) => handleNotification(e.target.checked)} style={{ cursor: "pointer" }}/> Enable to receive notifications
-        </label>
-        
-      <h2>My Reported Items</h2>
-      {foundItems.length === 0 ? (
-        <p>You haven't posted any found items yet.</p>
-      ) : (
-        <div className={formsStyle.itemSpace}>
-        {foundItems.map((item) => (
-          <div key={item.id} className={formsStyle.itemList}>
-          <h3 style={{ margin: "0 0 0.5rem 0" }}><strong>{item.itemName}</strong></h3>
-        {/* Display Status Badge */}
-      <p style={{ margin: "0.25rem 0" }}>
-          <strong>Status:</strong>{" "}
-          <span style={{ color: item.lostStatus ? "#d9534f" : "#5cb85c", fontWeight: "bold" }}>
-          {item.lostStatus ? "Lost Item" : "Found Item"}
-          </span>
-      </p>
+            <section className={styles.itemsSection} aria-labelledby="reported-items-heading">
+                <header className={styles.itemsHeader}>
+                    <div>
+                        <h2 id="reported-items-heading">My reported items</h2>
+                        <p>Items you’ve shared with the R’Lost community.</p>
+                    </div>
+                    <span className={styles.itemCount}>{foundItems.length}</span>
+                </header>
 
-      {item.description && <p style={{ margin: "0.25rem 0" }}><strong>Description:</strong> {item.description}</p>}
-      {item.location && <p style={{ margin: "0.25rem 0" }}><strong>Location:</strong> {item.location}</p>}
-      {item.category && <p style={{ margin: "0.25rem 0" }}><strong>Category:</strong> {item.category}</p>}
-      
-      {item.imageLink && (
-          <div className={formsStyle.image}>
-              <img src={item.imageLink} alt={item.itemName} className={formsStyle.image} 
-              />
-          </div>
-          )}
-          </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+                {foundItems.length === 0 ? (
+                    <p className={styles.emptyState}>You haven’t reported any items yet.</p>
+                ) : (
+                    <div className={styles.itemGrid}>
+                        {foundItems.map((item) => (
+                            <article className={styles.itemCard} key={item.id}>
+                                {item.imageLink ? (
+                                    <img
+                                        className={styles.itemImage}
+                                        src={item.imageLink}
+                                        alt={item.itemName}
+                                    />
+                                ) : (
+                                    <div className={styles.imagePlaceholder}>No photo available</div>
+                                )}
+                                <div className={styles.cardContent}>
+                                    <header className={styles.itemHeader}>
+                                        <h3>{item.itemName}</h3>
+                                        <span className={`${styles.statusBadge} ${item.lostStatus
+                                            ? styles.lostStatus
+                                            : styles.foundStatus}`}>
+                                            {item.lostStatus ? "Lost item" : "Found item"}
+                                        </span>
+                                    </header>
+                                    {item.description && (
+                                        <p className={styles.description}>{item.description}</p>
+                                    )}
+                                    <dl className={styles.itemDetails}>
+                                        {item.location && (
+                                            <div><dt>Location</dt><dd>{item.location}</dd></div>
+                                        )}
+                                        {item.locationTurnedIn && (
+                                            <div><dt>Turned in</dt><dd>{item.locationTurnedIn}</dd></div>
+                                        )}
+                                        {item.category && (
+                                            <div><dt>Category</dt><dd>{item.category}</dd></div>
+                                        )}
+                                        {item.timeFound && (
+                                            <div><dt>Found on</dt><dd>{formatDate(item.timeFound)}</dd></div>
+                                        )}
+                                    </dl>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </section>
+        </main>
+    );
 };
+
+function formatDate(value: string) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+        ? value
+        : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
 
 export default Profile;
