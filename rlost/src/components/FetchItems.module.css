@@ -1,0 +1,153 @@
+.section {
+  box-sizing: border-box;
+  width: min(100% - 2rem, 1100px);
+  margin: clamp(2rem, 5vw, 4rem) auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.header {
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.eyebrow {
+  color: #775810;
+  font-family: "Teko", sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.header h2 {
+  margin: 0.2rem 0 0.35rem;
+  color: var(--ink);
+  font-family: "Teko", sans-serif;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.header p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.stat {
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--blue);
+  border-radius: 12px;
+  background: #f8faff;
+}
+
+.total {
+  border-top-color: var(--gold);
+  background: #fffaf0;
+}
+
+.stat dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.stat dd {
+  margin: 0.25rem 0;
+  color: var(--ink);
+  font-family: "Teko", sans-serif;
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.stat span {
+  color: var(--subtle);
+  font-size: 0.82rem;
+}
+
+.insights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.insight {
+  padding: 1.1rem;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.insight h3 {
+  margin: 0 0 0.85rem;
+  color: #ffcf69;
+  font-family: "Teko", sans-serif;
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.insight dl {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.insight dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.insight dt {
+  color: #d7dfef;
+  font-size: 0.85rem;
+}
+
+.insight dd {
+  margin: 0;
+  text-align: right;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.loading,
+.error {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 9px;
+  text-align: center;
+}
+
+.loading {
+  background: var(--blue-soft);
+  color: #244b88;
+}
+
+.error {
+  border: 1px solid #f3b9b9;
+  background: #fff4f4;
+  color: #a32121;
+}
+
+@media (max-width: 640px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  .insights {
+    grid-template-columns: 1fr;
+  }
+}

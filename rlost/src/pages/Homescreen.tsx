@@ -21,17 +21,19 @@ function Homescreen() {
 
     return (
         <div className={styles.parent}>
-            {steps.map((src, i) => (
-                <img
-                    key={src}
-                    src={src}
-                    ref={(el) => { imgRefs.current[i] = el; }}
-                    alt={i === 0 ? "How to use R'Lost" : ""}
-                    className={styles.instructionPic}
-                    style={{ transformOrigin: `${(i + 1) * 100 / 6}% center` }}
-                />
-            ))}
-        <FetchFoundItems />
+            <div className={styles.instructionStack}>
+                {steps.map((src, i) => (
+                    <img
+                        key={src}
+                        src={src}
+                        ref={(el) => { imgRefs.current[i] = el; }}
+                        alt={i === 0 ? "How to use R'Lost" : ""}
+                        className={styles.instructionPic}
+                        style={{ transformOrigin: `${(i + 1) * 100 / 6}% center` }}
+                    />
+                ))}
+            </div>
+            <FetchFoundItems />
         </div>
     );
 }
