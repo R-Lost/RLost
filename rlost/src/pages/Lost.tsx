@@ -110,8 +110,11 @@ function Lost() {
 
     return (
         <section className={styles.container}>
-            <h2>Report your lost item</h2>
-            <p>These details will help match your item with found-item reports.</p>
+            <header className={styles.pageHeader}>
+                <span className={styles.eyebrow}>Lost item report</span>
+                <h1>Tell us what you lost</h1>
+                <p>These details help us compare your item with new found-item reports.</p>
+            </header>
             {authLoading ? (
                 <p>Checking sign-in status...</p>
             ) : !currentUser ? (
