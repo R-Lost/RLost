@@ -23,5 +23,4 @@ type Item @table {
   createdAt: Timestamp! @default(expr: "request.time")
   user: User!
   keywords: String
-  # add a created at and then in addItemForm have it autopopulate this with current time, idt above is right approach
 }

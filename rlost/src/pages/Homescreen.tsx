@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import FetchFoundItems from "../components/FetchItems";
 import { animIn } from "../utils/animText.ts";
 import step1 from "../assets/instructions1.png";
 import step2 from "../assets/instructions2.png";
@@ -30,6 +31,7 @@ function Homescreen() {
                     style={{ transformOrigin: `${(i + 1) * 100 / 6}% center` }}
                 />
             ))}
+        <FetchFoundItems />
         </div>
     );
 }
