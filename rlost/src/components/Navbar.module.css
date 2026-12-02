@@ -16,6 +16,9 @@
 
 .navbarItem {
   display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 2px outset buttonborder;
   font-family: "Teko", sans-serif;
   padding: 0.125rem 0.75rem;
   font-size: 1.25rem;
