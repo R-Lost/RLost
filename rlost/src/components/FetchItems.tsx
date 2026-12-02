@@ -65,7 +65,7 @@ export default function FetchFoundItems() {
     return (
         <section className={styles.section} aria-labelledby="community-stats-heading">
         <header className={styles.header}>
-            <h2 id="community-stats-heading">R’Lost &amp; Stats</h2>
+            <h2 id="community-stats-heading">R’Lost Stats</h2>
             <p>A snapshot of items reported by the UCR community.</p>
         </header>
 
