@@ -1,6 +1,7 @@
 import styles from "./Searchbar.module.css";
 import {useNavigate} from "react-router";
 import {useRef} from "react";
+import {getSearchUrl} from "../utils/searchbar.ts";
 
 const Searchbar = () => {
     const nav = useNavigate();
@@ -11,10 +12,10 @@ const Searchbar = () => {
         if (searchBox.current)
             searchBox.current.value = "";
 
-        const text = String(formData.get('q') ?? '').trim();
-        if (text === '') return;
+        const url = getSearchUrl(formData);
+        if (url === undefined) return;
 
-        nav("/loading?" + new URLSearchParams({ q: text }).toString())
+        nav(url)
     }
 
     return (
