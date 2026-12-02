@@ -4,6 +4,7 @@ import { searchFoundItems, type SearchFoundItemsData } from "@dataconnect/genera
 import { dataConnect } from "../firebase";
 import { locations } from "../data/locations";
 import styles from "./LostSearchResults.module.css";
+import pageStyles from "./ReportPage.module.css";
 
 const categories = ["Electronics", "Clothing", "Accessories", "Documents", "Other"];
 
@@ -80,101 +81,155 @@ function SearchResults() {
     }, [category, location, query]);
 
     const reportParams = useMemo(
-        () => new URLSearchParams({
-            itemName: originalQuery,
-            description: originalQuery,
-        }),
+        () => new URLSearchParams({ itemName: originalQuery }),
         [originalQuery],
     );
 
     if (!query) {
         return (
-            <section className={styles.container}>
-                <h2>Describe your lost item</h2>
-                <p>Use the search bar above to begin.</p>
+            <section className={`${pageStyles.page} ${pageStyles.widePage}`}>
+                <header className={pageStyles.header}>
+                    <span className={pageStyles.eyebrow}>Lost item search</span>
+                    <h1>Search found items</h1>
+                    <p>Use the search bar above to find items reported on campus.</p>
+                </header>
             </section>
         );
     }
 
     return (
-        <section className={styles.container}>
-            <h2>Found-item matches</h2>
-            <p>Searching for: {originalQuery}</p>
+        <section className={`${pageStyles.page} ${pageStyles.widePage}`}>
+            <header className={pageStyles.header}>
+                <span className={pageStyles.eyebrow}>Lost item search</span>
+                <h1>Found-item matches</h1>
+                <p className={styles.searchSummary}>
+                    Results for <strong>“{originalQuery}”</strong>
+                </p>
+            </header>
 
-            <form className={styles.filters} onSubmit={(event) => event.preventDefault()}>
-                <label>
-                    Location
-                    <select value={location} onChange={(event) => setLocation(event.target.value)}>
-                        <option value="">All locations</option>
-                        {locations.map((itemLocation) => (
-                            <option key={itemLocation} value={itemLocation}>{itemLocation}</option>
-                        ))}
-                    </select>
-                </label>
+            <section className={styles.filterPanel} aria-labelledby="filter-heading">
+                <div className={styles.filterHeading}>
+                    <h2 id="filter-heading">Refine your matches</h2>
+                    <p>Filter found items by where they were found or their category.</p>
+                </div>
+                <form className={styles.filters} onSubmit={(event) => event.preventDefault()}>
+                    <label>
+                        Location
+                        <select className={pageStyles.control} value={location} onChange={(event) => setLocation(event.target.value)}>
+                            <option value="">All locations</option>
+                            {locations.map((itemLocation) => (
+                                <option key={itemLocation} value={itemLocation}>{itemLocation}</option>
+                            ))}
+                        </select>
+                    </label>
 
-                <label>
-                    Category
-                    <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                        <option value="">All categories</option>
-                        {categories.map((itemCategory) => (
-                            <option key={itemCategory} value={itemCategory}>{itemCategory}</option>
-                        ))}
-                    </select>
-                </label>
-            </form>
+                    <label>
+                        Category
+                        <select className={pageStyles.control} value={category} onChange={(event) => setCategory(event.target.value)}>
+                            <option value="">All categories</option>
+                            {categories.map((itemCategory) => (
+                                <option key={itemCategory} value={itemCategory}>{itemCategory}</option>
+                            ))}
+                        </select>
+                    </label>
+                </form>
+            </section>
 
-            {loading && <p>Searching...</p>}
-            {error && <p className={styles.error}>{error}</p>}
+            {loading && <p className={styles.loading} role="status">Searching found items…</p>}
+            {error && (
+                <p className={`${pageStyles.notice} ${pageStyles.errorNotice}`} role="alert">
+                    {error}
+                </p>
+            )}
 
             {!loading && !error && results.length === 0 && (
-                <div className={styles.noResults}>
-                    <h3>No matches found</h3>
-                    <p>Report this item lost to track it and get notified if a matching item is found.</p>
+                <div className={styles.emptyState}>
+                    <span className={styles.emptyMark} aria-hidden="true">?</span>
+                    <div>
+                        <h2>No matches just yet</h2>
+                        <p>Try changing the filters, or report your lost item so it can be matched with new found-item reports.</p>
+                    </div>
                 </div>
             )}
 
             <div className={styles.results}>
                 {results.map((item) => (
                     <article className={styles.item} key={item.id}>
-                        <h3>{item.itemName}</h3>
-                        {item.description && <p><strong>Description:</strong> {item.description}</p>}
-                        {item.location && <p><strong>Found near:</strong> {item.location}</p>}
-                        {item.category && <p><strong>Category:</strong> {item.category}</p>}
-                        {item.locationTurnedIn && (
-                            <p><strong>Turned in at:</strong> {item.locationTurnedIn}</p>
-                        )}
                         {item.imageLink && (
-                            <img className={styles.image} src={item.imageLink} alt={item.itemName} />
+                            <img className={styles.image} src={item.imageLink} alt={`Found item: ${item.itemName}`} />
                         )}
-                        <button type="button" onClick={() => setClaimItemId(
-                            claimItemId === item.id ? null : item.id,
-                        )}>
-                            {claimItemId === item.id ? "Hide claim instructions" : "View claim instructions"}
-                        </button>
-                        {claimItemId === item.id && (
-                            <div className={styles.claimInstructions}>
-                                <strong>How to claim this item</strong>
+                        <div className={styles.itemContent}>
+                            <header className={styles.itemHeader}>
+                                <div>
+                                    <span className={styles.itemEyebrow}>Found item</span>
+                                    <h2>{item.itemName}</h2>
+                                </div>
+                                {item.category && <span className={styles.category}>{item.category}</span>}
+                            </header>
+                            {item.description && <p className={styles.description}>{item.description}</p>}
+                            <dl className={styles.itemDetails}>
+                                {item.location && (
+                                    <div>
+                                        <dt>Found near</dt>
+                                        <dd>{item.location}</dd>
+                                    </div>
+                                )}
+                                {item.locationTurnedIn && (
+                                    <div>
+                                        <dt>Turned in at</dt>
+                                        <dd>{item.locationTurnedIn}</dd>
+                                    </div>
+                                )}
+                            </dl>
+                            <button
+                                className={`${pageStyles.secondaryButton} ${styles.claimButton}`}
+                                type="button"
+                                aria-expanded={claimItemId === item.id}
+                                aria-controls={`claim-${item.id}`}
+                                onClick={() => setClaimItemId(claimItemId === item.id ? null : item.id)}
+                            >
+                                {claimItemId === item.id ? "Hide claim instructions" : "How to claim"}
+                            </button>
+                            <div
+                                className={styles.claimInstructions}
+                                id={`claim-${item.id}`}
+                                hidden={claimItemId !== item.id}
+                            >
+                                <strong>Claiming this item</strong>
                                 <p>
                                     Contact or visit{" "}
                                     {item.locationTurnedIn
                                         ? item.locationTurnedIn
-                                        : "the location listed above"}.
-                                    Bring identification and be ready to describe the item.
+                                        : "the location where it was found"}.
+                                    {" "}Bring identification and be ready to describe the item.
                                 </p>
                             </div>
-                        )}
+                        </div>
                     </article>
                 ))}
             </div>
 
-            {!loading && !error && (
-                <div className={styles.noResults}>
-                    <h3>{results.length > 0 ? "Don't see your item?" : "Didn't find a match?"}</h3>
-                    <p>Report this item lost to track it and get notified if a matching item is found.</p>
-                    <button type="button" onClick={() => navigate(`/lost/report?${reportParams}`)}>
+            {!loading && (
+                <aside className={styles.reportPrompt} aria-labelledby="report-prompt-heading">
+                    <div>
+                        <span className={`${pageStyles.eyebrow} ${styles.reportEyebrow}`}>Keep looking</span>
+                        <h2 id="report-prompt-heading">
+                            {results.length > 0 ? "None of these quite right?" : "Still looking for your item?"}
+                        </h2>
+                        <p>
+                            {error
+                                ? "You can still create a lost-item report while we’re unable to load matches."
+                                : "Create a lost-item report and we’ll check it against new found-item reports."}
+                        </p>
+                    </div>
+                    <button
+                        className={`${pageStyles.button} ${styles.reportButton}`}
+                        type="button"
+                        onClick={() => navigate(`/lost/report?${reportParams}`)}
+                    >
                         Report my lost item
                     </button>
-                </div>
+                </aside>
             )}
         </section>
     );
