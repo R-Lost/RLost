@@ -4,6 +4,7 @@ import { searchFoundItems, type SearchFoundItemsData } from "@dataconnect/genera
 import { dataConnect } from "../firebase";
 import { locations } from "../data/locations";
 import styles from "./LostSearchResults.module.css";
+import pageStyles from "./ReportPage.module.css";
 
 const categories = ["Electronics", "Clothing", "Accessories", "Documents", "Other"];
 
@@ -86,9 +87,9 @@ function SearchResults() {
 
     if (!query) {
         return (
-            <section className={styles.container}>
-                <header className={styles.pageHeader}>
-                    <span className={styles.eyebrow}>Lost item search</span>
+            <section className={`${pageStyles.page} ${pageStyles.widePage}`}>
+                <header className={pageStyles.header}>
+                    <span className={pageStyles.eyebrow}>Lost item search</span>
                     <h1>Search found items</h1>
                     <p>Use the search bar above to find items reported on campus.</p>
                 </header>
@@ -97,9 +98,9 @@ function SearchResults() {
     }
 
     return (
-        <section className={styles.container}>
-            <header className={styles.pageHeader}>
-                <span className={styles.eyebrow}>Lost item search</span>
+        <section className={`${pageStyles.page} ${pageStyles.widePage}`}>
+            <header className={pageStyles.header}>
+                <span className={pageStyles.eyebrow}>Lost item search</span>
                 <h1>Found-item matches</h1>
                 <p className={styles.searchSummary}>
                     Results for <strong>“{originalQuery}”</strong>
@@ -114,7 +115,7 @@ function SearchResults() {
                 <form className={styles.filters} onSubmit={(event) => event.preventDefault()}>
                     <label>
                         Location
-                        <select value={location} onChange={(event) => setLocation(event.target.value)}>
+                        <select className={pageStyles.control} value={location} onChange={(event) => setLocation(event.target.value)}>
                             <option value="">All locations</option>
                             {locations.map((itemLocation) => (
                                 <option key={itemLocation} value={itemLocation}>{itemLocation}</option>
@@ -124,7 +125,7 @@ function SearchResults() {
 
                     <label>
                         Category
-                        <select value={category} onChange={(event) => setCategory(event.target.value)}>
+                        <select className={pageStyles.control} value={category} onChange={(event) => setCategory(event.target.value)}>
                             <option value="">All categories</option>
                             {categories.map((itemCategory) => (
                                 <option key={itemCategory} value={itemCategory}>{itemCategory}</option>
@@ -135,7 +136,11 @@ function SearchResults() {
             </section>
 
             {loading && <p className={styles.loading} role="status">Searching found items…</p>}
-            {error && <p className={styles.error} role="alert">{error}</p>}
+            {error && (
+                <p className={`${pageStyles.notice} ${pageStyles.errorNotice}`} role="alert">
+                    {error}
+                </p>
+            )}
 
             {!loading && !error && results.length === 0 && (
                 <div className={styles.emptyState}>
@@ -177,7 +182,7 @@ function SearchResults() {
                                 )}
                             </dl>
                             <button
-                                className={styles.claimButton}
+                                className={`${pageStyles.secondaryButton} ${styles.claimButton}`}
                                 type="button"
                                 aria-expanded={claimItemId === item.id}
                                 aria-controls={`claim-${item.id}`}
@@ -207,7 +212,7 @@ function SearchResults() {
             {!loading && (
                 <aside className={styles.reportPrompt} aria-labelledby="report-prompt-heading">
                     <div>
-                        <span className={styles.eyebrow}>Keep looking</span>
+                        <span className={`${pageStyles.eyebrow} ${styles.reportEyebrow}`}>Keep looking</span>
                         <h2 id="report-prompt-heading">
                             {results.length > 0 ? "None of these quite right?" : "Still looking for your item?"}
                         </h2>
@@ -217,7 +222,11 @@ function SearchResults() {
                                 : "Create a lost-item report and we’ll check it against new found-item reports."}
                         </p>
                     </div>
-                    <button type="button" onClick={() => navigate(`/lost/report?${reportParams}`)}>
+                    <button
+                        className={`${pageStyles.button} ${styles.reportButton}`}
+                        type="button"
+                        onClick={() => navigate(`/lost/report?${reportParams}`)}
+                    >
                         Report my lost item
                     </button>
                 </aside>

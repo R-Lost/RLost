@@ -5,6 +5,7 @@ import { createItem, upsertUser } from "@dataconnect/generated";
 import { auth, dataConnect } from "../firebase";
 import { locations } from "../data/locations";
 import styles from "./Lost.module.css";
+import pageStyles from "./ReportPage.module.css";
 
 function Lost() {
     const [searchParams] = useSearchParams();
@@ -91,8 +92,8 @@ function Lost() {
 
     if (trackingEnabled) {
         return (
-            <section className={styles.container}>
-                <div className={styles.success}>
+            <section className={pageStyles.page}>
+                <div className={pageStyles.successPanel}>
                     <h2>Lost item report created</h2>
                     <p>
                         We will track <strong>{itemName}</strong> and check it against newly reported found items.
@@ -100,7 +101,7 @@ function Lost() {
                     {notifications && (
                         <p>Notification preference enabled.</p>
                     )}
-                    <button type="button" onClick={() => setTrackingEnabled(false)}>
+                    <button className={pageStyles.button} type="button" onClick={() => setTrackingEnabled(false)}>
                         Report another item
                     </button>
                 </div>
@@ -109,19 +110,21 @@ function Lost() {
     }
 
     return (
-        <section className={styles.container}>
-            <header className={styles.pageHeader}>
-                <span className={styles.eyebrow}>Lost item report</span>
+        <section className={pageStyles.page}>
+            <header className={pageStyles.header}>
+                <span className={pageStyles.eyebrow}>Lost item report</span>
                 <h1>Tell us what you lost</h1>
                 <p>These details help us compare your item with new found-item reports.</p>
             </header>
             {authLoading ? (
                 <p>Checking sign-in status...</p>
             ) : !currentUser ? (
-                <p className={styles.error}>Please sign in using the navigation bar before reporting a lost item.</p>
+                <p className={`${pageStyles.notice} ${pageStyles.errorNotice}`}>
+                    Please sign in using the navigation bar before reporting a lost item.
+                </p>
             ) : null}
 
-            <form className={styles.form} onSubmit={handleSubmit}>
+            <form className={pageStyles.form} onSubmit={handleSubmit}>
                 <label>
                     Item name
                     <input
@@ -191,7 +194,11 @@ function Lost() {
                     Notify me when a matching found item is reported
                 </label>
 
-                {error && <p className={styles.error}>{error}</p>}
+                {error && (
+                    <p className={`${pageStyles.notice} ${pageStyles.errorNotice}`} role="alert">
+                        {error}
+                    </p>
+                )}
 
                 <button type="submit" disabled={submitting || authLoading || !currentUser}>
                     {submitting

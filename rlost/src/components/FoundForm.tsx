@@ -4,6 +4,7 @@ import { getGenerativeModel } from "firebase/ai";
 import { dataConnect, ai, auth } from "../firebase";
 import { createItem, listFoundItems, listOptInLostItems, type ListFoundItemsData } from "@dataconnect/generated"; 
 import styles from "./FoundForm.module.css";
+import pageStyles from "../pages/ReportPage.module.css";
 import { locations } from "../data/locations";
 
 
@@ -136,14 +137,14 @@ export function FoundItemForm() {
     };
 
   return (
-        <div className={styles.container}>
-            <header className={styles.pageHeader}>
-                <span className={styles.eyebrow}>Found item report</span>
+        <div className={pageStyles.page}>
+            <header className={pageStyles.header}>
+                <span className={pageStyles.eyebrow}>Found item report</span>
                 <h1>Report a found item</h1>
                 <p>Share a few details so the owner can recognize and reclaim their item.</p>
             </header>
 
-            <form onSubmit={handleSubmit} className={styles.form}>
+            <form onSubmit={handleSubmit} className={pageStyles.form}>
                 <label>
                     Item name
                     <input
@@ -190,7 +191,6 @@ export function FoundItemForm() {
                 <label>
                     When was it found?
                     <input
-                        className={styles.dateTime}
                         type="datetime-local"
                         value={timeFound}
                         onChange={(e) => setTimeFound(e.target.value)}
@@ -221,7 +221,9 @@ export function FoundItemForm() {
                 </label>
 
                 {submissionMessage && (
-                    <p className={submissionMessage.type === "success" ? styles.successMessage : styles.errorMessage}
+                    <p className={`${pageStyles.notice} ${submissionMessage.type === "success"
+                        ? pageStyles.successNotice
+                        : pageStyles.errorNotice}`}
                         role={submissionMessage.type === "success" ? "status" : "alert"}>
                         {submissionMessage.text}
                     </p>
@@ -235,7 +237,7 @@ export function FoundItemForm() {
             <section className={styles.reportedItems} aria-labelledby="reported-items-heading">
                 <header className={styles.listHeader}>
                     <div>
-                        <span className={styles.eyebrow}>Community reports</span>
+                        <span className={pageStyles.eyebrow}>Community reports</span>
                         <h2 id="reported-items-heading">Recently reported items</h2>
                     </div>
                     <span className={styles.itemCount}>{foundItems.length} items</span>
