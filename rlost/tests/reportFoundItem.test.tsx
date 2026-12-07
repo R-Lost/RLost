@@ -46,7 +46,7 @@ describe("FoundItemForm & notifyMatch", () => {
         cleanup();
     });
 
-    it("creates a found item with lostStatus: false and resets the form", async () => {
+    it("creates a found item with an uploaded image, lostStatus: false, and resets the form", async () => {
         mockGenerateContent.mockResolvedValue({
             response: { text: () => "backpack, bag" },
         });
@@ -75,6 +75,10 @@ describe("FoundItemForm & notifyMatch", () => {
         const dateInput = document.querySelector('input[type="datetime-local"]')!;
         fireEvent.change(dateInput, { target: { value: "2026-12-06T14:30" } });
 
+        const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+        const mockFile = new File(["fake-image-bytes"], "backpack.png", { type: "image/png" });
+        fireEvent.change(fileInput, { target: { files: [mockFile] } });
+
         const submitBtn = document.querySelector('button[type="submit"]')!;
         fireEvent.click(submitBtn);
 
@@ -85,6 +89,7 @@ describe("FoundItemForm & notifyMatch", () => {
                     itemName: "Black Nike Backpack",
                     description: "Found near Rivera Library",
                     lostStatus: false,
+                    imageLink: expect.stringContaining("data:image/png;base64,"),
                 })
             );
         });
