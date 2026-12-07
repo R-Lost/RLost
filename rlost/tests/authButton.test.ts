@@ -12,7 +12,7 @@ import {
 } from "firebase/auth";
 import { upsertUser } from "@dataconnect/generated";
 import { auth, dataConnect } from "../src/firebase";
-import { AuthButton } from "../src/AuthButton";
+import { AuthButton } from "../src/components/AuthButton";
 
 const mockSetCustomParameters = vi.fn();
 const mockUnsubscribe = vi.fn();

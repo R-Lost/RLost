@@ -1,7 +1,7 @@
 import styles from "./Navbar.module.css";
 import {Link} from "react-router";
 import logoPic from "../assets/logo.png"
-import { AuthButton } from "../AuthButton";
+import { AuthButton } from "./AuthButton";
 
 const Navbar = () => {
     return (

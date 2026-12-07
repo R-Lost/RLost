@@ -1,6 +1,6 @@
 import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, type User as FirebaseUser } from "firebase/auth";
 import { useEffect, useState } from "react";
-import { auth, dataConnect } from "./firebase";
+import { auth, dataConnect } from "../firebase";
 import { upsertUser } from "@dataconnect/generated";
 import { Link } from "react-router";
 import styles from "./AuthButton.module.css";
