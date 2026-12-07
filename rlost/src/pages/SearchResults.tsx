@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { searchFoundItems, type SearchFoundItemsData } from "@dataconnect/generated";
-import { dataConnect } from "../firebase";
+import { auth, dataConnect } from "../firebase";
+import { onAuthStateChanged} from "firebase/auth";
 import { locations } from "../data/locations";
 import styles from "./LostSearchResults.module.css";
 import pageStyles from "./ReportPage.module.css";
@@ -9,6 +10,20 @@ import pageStyles from "./ReportPage.module.css";
 const categories = ["Electronics", "Clothing", "Accessories", "Documents", "Other"];
 
 type FoundItem = SearchFoundItemsData["items"][number];
+
+// Could be made more efficient by having a centralized AuthContext, note for future refactor
+function useIsUcrLoggedIn(): boolean {
+  const [isUser, setUser] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(Boolean(user?.email?.endsWith("@ucr.edu")));
+    });
+    return () => unsubscribe();
+  }, []);
+
+  return isUser;
+}
 
 function normalize(value: string) {
     return value.toLowerCase().trim();
@@ -34,6 +49,7 @@ function SearchResults() {
     const navigate = useNavigate();
     const query = searchParams.get("q")?.trim() ?? "";
     const originalQuery = searchParams.get("original")?.trim() ?? query;
+    const isLoggedIn = useIsUcrLoggedIn();
     const [location, setLocation] = useState("");
     const [category, setCategory] = useState("");
     const [results, setResults] = useState<FoundItem[]>([]);
@@ -174,12 +190,26 @@ function SearchResults() {
                                         <dd>{item.location}</dd>
                                     </div>
                                 )}
-                                {item.locationTurnedIn && (
+                                {isLoggedIn ? ( 
+                                    <>
+                                    {item.locationTurnedIn && (
                                     <div>
                                         <dt>Turned in at</dt>
                                         <dd>{item.locationTurnedIn}</dd>
                                     </div>
                                 )}
+                                    </>
+                                ) : (
+                                    <>
+                                    {item.locationTurnedIn && (
+                                    <div>
+                                        <dt>Turned in at</dt>
+                                        <dd>Please sign in with an @ucr.edu email to see turn in location.</dd>
+                                    </div>
+                                )}
+                                    </>
+                                )}
+                                
                             </dl>
                             <button
                                 className={`${pageStyles.secondaryButton} ${styles.claimButton}`}
@@ -195,7 +225,9 @@ function SearchResults() {
                                 id={`claim-${item.id}`}
                                 hidden={claimItemId !== item.id}
                             >
-                                <strong>Claiming this item</strong>
+                                {isLoggedIn ? (
+                                    <>
+                                    <strong>Claiming this item</strong>
                                 <p>
                                     Contact or visit{" "}
                                     {item.locationTurnedIn
@@ -203,6 +235,15 @@ function SearchResults() {
                                         : "the location where it was found"}.
                                     {" "}Bring identification and be ready to describe the item.
                                 </p>
+                                    </>
+                                ) : (
+                                <>
+                                <strong>Claiming this item</strong>
+                                <p>
+                                    Please sign in with an @ucr.edu email to see claim instructions, for security purposes.
+                                </p>
+                                </>
+                                )} 
                             </div>
                         </div>
                     </article>
