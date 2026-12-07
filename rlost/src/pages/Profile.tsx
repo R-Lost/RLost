@@ -7,7 +7,7 @@ import styles from "./Profile.module.css";
 const Profile = () => {
     const [foundItems, setFoundItems] = useState<ListUserFoundItemsData["items"]>([]);
     const [currentUser, setCurrentUser] = useState<FirebaseUser | null>(null);
-    const [userEmailNotifications, setUserEmailNotifications] = useState(false);
+    const [userEmailNotifications, setUserEmailNotifications] = useState(true);
     const [loading, setLoading] = useState(true);
     useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -24,7 +24,7 @@ const Profile = () => {
         setFoundItems(result.data.items);
         const settingsResult = await getUserSettings(dataConnect, { timestamp: Date.now() });
         console.log("Loaded user settings:", settingsResult.data);
-        setUserEmailNotifications(settingsResult.data.user?.emailNotification ?? false);
+        setUserEmailNotifications(settingsResult.data.user?.emailNotification ?? true);
       } catch (error) {
         console.error("Error fetching found items:", error);
       } finally {
