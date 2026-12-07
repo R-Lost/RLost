@@ -20,7 +20,7 @@ describe("parseKeywords (Gemini's reply -> keyword list)", () => {
 
   it("keeps multi-word keywords together", () => {
     expect(parseKeywords("sd card, memory card")).toEqual(["sd card", "memory card"]);
-  });
+  }); 
 
   it("drops empty entries and a trailing newline", () => {
     expect(parseKeywords("wallet,, ,leather,\n")).toEqual(["wallet", "leather"]);
