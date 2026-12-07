@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { searchFoundItems, type SearchFoundItemsData } from "@dataconnect/generated";
 import { auth, dataConnect } from "../firebase";
-import { onAuthStateChanged, type User as FirebaseUser } from "firebase/auth";
+import { onAuthStateChanged} from "firebase/auth";
 import { locations } from "../data/locations";
 import styles from "./LostSearchResults.module.css";
 import pageStyles from "./ReportPage.module.css";
