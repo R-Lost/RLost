@@ -108,7 +108,7 @@ export function FoundItemForm() {
             console.error("Error creating item:", error);
             setSubmissionMessage({
                 type: "error",
-                text: "We couldn't create your report. Please try again.",
+                text: "Please sign in with a @ucr.edu email to submit a found-item report.",
             });
         } finally {
             setUploading(false);
